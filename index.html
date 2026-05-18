@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dissolve — Audio-Visual Performance</title>
+<style>
+  @font-face {
+    font-family: "Benzin";
+    src: url("assets/Benzin-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Benzin";
+    src: url("assets/Benzin-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #0A195A;
+    --bg-deep: #050d34;
+    --ink: #ffffff;
+    --acid: #E8FF63;
+    --rule: rgba(255,255,255,0.18);
+    --muted: rgba(255,255,255,0.65);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: "Benzin", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; }
+
+  /* layout shell */
+  .page {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 64px;
+  }
+  @media (max-width: 720px) {
+    .container { padding: 0 24px; }
+  }
+
+  /* top nav */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 64px;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    mix-blend-mode: difference;
+    color: #fff;
+  }
+  .nav .brand { font-weight: 700; }
+  .nav .meta { display: flex; gap: 28px; }
+  .nav .meta a { color: inherit; text-decoration: none; opacity: 0.85; }
+  .nav .meta a:hover { opacity: 1; color: var(--acid); }
+  @media (max-width: 720px) {
+    .nav { padding: 18px 24px; font-size: 10px; gap: 16px;}
+    .nav .meta { gap: 16px; }
+    .nav .meta .hide-sm { display: none; }
+  }
+
+  /* section number tag */
+  .tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 14px;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--acid);
+    margin-bottom: 36px;
+  }
+  .tag .dot {
+    width: 6px; height: 6px; background: var(--acid); border-radius: 50%;
+    transform: translateY(-2px);
+  }
+
+  /* ----- 1. COVER ----- */
+  .cover {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .cover .bg {
+    position: absolute; inset: 0;
+    background-image: url("assets/photo-3.jpg");
+    background-size: cover;
+    background-position: center;
+    z-index: -2;
+    transform: scale(1.05);
+  }
+  .cover::before {
+    content: "";
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(120% 90% at 30% 60%, rgba(10,25,90,0.15) 0%, rgba(10,25,90,0.55) 55%, rgba(5,13,52,0.85) 100%),
+      linear-gradient(90deg, rgba(5,13,52,0.55) 0%, rgba(5,13,52,0.25) 45%, rgba(5,13,52,0.0) 75%),
+      linear-gradient(180deg, rgba(5,13,52,0.55), rgba(5,13,52,0.0) 25%, rgba(5,13,52,0.0) 70%, rgba(5,13,52,0.95));
+  }
+  .cover-inner {
+    align-self: center;
+    padding: 140px 64px 0;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .cover-title-img {
+    width: min(42vw, 500px);
+    margin: 0;
+    filter: drop-shadow(0 8px 40px rgba(0,0,0,0.5));
+  }
+  .cover-sub {
+    text-align: left;
+    margin-top: 22px;
+    font-size: 13px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cover-sub b { color: var(--acid); font-weight: 700; }
+
+  .cover-foot {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 40px 64px 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    align-items: end;
+    border-top: 1px solid var(--rule);
+  }
+  .cover-foot .cell { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; }
+  .cover-foot .cell .label { color: var(--acid); display: block; margin-bottom: 8px; font-size: 10px; }
+  .cover-foot .cell .value { font-weight: 700; font-size: 14px; }
+  .cover-foot .right { text-align: right; }
+  .scroll-cue {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .scroll-cue .arrow {
+    display: block;
+    width: 1px; height: 28px;
+    background: var(--acid);
+    margin: 12px auto 0;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:0.3; transform: scaleY(0.6);} 50% {opacity:1; transform: scaleY(1);} }
+  @media (max-width: 720px) {
+    .cover-inner { padding: 120px 24px 0; }
+    .cover-title-img { width: 80vw; }
+    .cover-foot { padding: 24px; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .cover-foot .right { text-align: left; }
+    .cover-sub { font-size: 11px; letter-spacing: 0.24em; }
+  }
+
+  /* ----- 2. ABOUT ----- */
+  .about {
+    position: relative;
+    padding: 140px 0 160px;
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .about h2 {
+    margin: 0 0 64px;
+    font-size: clamp(40px, 6vw, 84px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .about h2 .acid { color: var(--acid); }
+  .lede-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px 56px;
+  }
+  .lede-grid p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.92);
+  }
+  .lede-grid p::first-line { color: var(--acid); }
+  .lede-grid .pillar .num {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--acid);
+    margin-bottom: 14px;
+  }
+  .about-side {
+    position: sticky;
+    top: 100px;
+  }
+  .about-side .specs { display: grid; gap: 20px; }
+  .about-side .row {
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .about-side .row .k { color: var(--muted); display: block; margin-bottom: 6px; font-size: 10px; }
+  .about-side .row .v { color: var(--ink); font-weight: 700; font-size: 13px; }
+  @media (max-width: 900px) {
+    .lede-grid { grid-template-columns: 1fr; gap: 32px; }
+    .about { padding: 100px 0 120px; }
+  }
+
+  /* ----- 3. VIDEO ----- */
+  .video-section {
+    position: relative;
+    padding: 0 0 160px;
+  }
+  .video-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 40px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .video-head h2 {
+    margin: 0;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .video-meta {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+  }
+  .video-meta b { color: var(--acid); display: block; font-weight: 700; margin-bottom: 4px; }
+  .video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    border: 1px solid var(--rule);
+    overflow: hidden;
+    background: #000;
+  }
+  .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .video-foot {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .video-foot .acid { color: var(--acid); }
+
+  /* ----- 4. ARTISTS ----- */
+  .artists {
+    position: relative;
+    padding: 140px 0 160px;
+    background-image: url("assets/BG_2.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+  .artists::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,25,90,0.88), rgba(5,13,52,0.94));
+  }
+  .artists > * { position: relative; }
+  .artists h2 {
+    margin: 0 0 80px;
+    font-size: clamp(48px, 8vw, 120px);
+    line-height: 0.9;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .artists h2 .acid { color: var(--acid); }
+
+  .artist-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+  }
+  .artist {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 28px;
+  }
+  .artist .portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+  }
+  .artist .portrait img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(20%) contrast(1.05);
+    transition: transform 1.2s ease, filter 0.6s ease;
+  }
+  .artist:hover .portrait img { transform: scale(1.04); filter: grayscale(0%) contrast(1.1); }
+  .artist .portrait .badge {
+    position: absolute;
+    top: 16px; left: 16px;
+    background: var(--acid);
+    color: var(--bg);
+    padding: 6px 12px;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .artist .portrait .index {
+    position: absolute;
+    bottom: 16px; right: 16px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: rgba(0,0,0,0.5);
+    padding: 6px 10px;
+    backdrop-filter: blur(8px);
+  }
+  .artist .who {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 16px;
+  }
+  .artist .who h3 {
+    margin: 0;
+    font-size: clamp(28px, 3.4vw, 44px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .artist .who .alias { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .artist .role {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--acid);
+  }
+  .artist .bio {
+    font-size: 16px;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.88);
+    margin: 0;
+  }
+  .artist .bio em { color: var(--acid); font-style: normal; }
+
+  .artist .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 28px;
+    margin-top: 4px;
+  }
+  .artist .links a {
+    position: relative;
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding-bottom: 4px;
+    transition: color 0.25s ease;
+  }
+  .artist .links a::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 100%; height: 1px;
+    background: var(--acid);
+    transform: scaleX(0.3);
+    transform-origin: left center;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+  .artist .links a:hover { color: var(--acid); }
+  .artist .links a:hover::after { transform: scaleX(1); }
+  @media (max-width: 900px) {
+    .artist-grid { grid-template-columns: 1fr; gap: 56px; }
+    .artists { padding: 100px 0 120px; }
+  }
+
+  /* ----- 5. GALLERY ----- */
+  .gallery {
+    padding: 140px 0 160px;
+    position: relative;
+  }
+  .gallery-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .gallery-head h2 {
+    margin: 0;
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .gallery-head h2 .acid { color: var(--acid); }
+  .gallery-count {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+  }
+  .gallery-count b { display: block; color: var(--acid); font-weight: 700; font-size: 18px; letter-spacing: 0.1em; margin-bottom: 4px; }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+  }
+  .g-item { position: relative; overflow: hidden; }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s ease; }
+  .g-item:hover img { transform: scale(1.05); }
+  .g-item .cap {
+    position: absolute;
+    left: 16px; bottom: 14px;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--acid);
+    background: rgba(10,25,90,0.55);
+    backdrop-filter: blur(6px);
+    padding: 6px 10px;
+  }
+  .g-1 { grid-column: span 8; aspect-ratio: 16/9; }
+  .g-2 { grid-column: span 4; aspect-ratio: 4/5; }
+  .g-3 { grid-column: span 12; aspect-ratio: 16/7; }
+  @media (max-width: 900px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+    .g-1, .g-2, .g-3 { grid-column: span 1; aspect-ratio: 16/9; }
+    .gallery { padding: 100px 0 120px; }
+  }
+
+  /* ----- 6. CREDITS ----- */
+  .credits {
+    padding: 160px 0 80px;
+    border-top: 1px solid var(--rule);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  }
+  .credits h2 {
+    margin: 0 0 80px;
+    font-size: clamp(64px, 10vw, 160px);
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+  }
+  .credits h2 .acid { color: var(--acid); }
+  .credits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px 56px;
+  }
+  .credit {
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+  }
+  .credit .role {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--acid);
+    margin-bottom: 12px;
+  }
+  .credit .name {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .credit .name span { color: var(--muted); font-weight: 400; }
+
+  .colophon {
+    margin-top: 120px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .colophon .big {
+    font-family: "Benzin";
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--acid);
+  }
+  @media (max-width: 900px) {
+    .credits-grid { grid-template-columns: 1fr; gap: 28px; }
+    .credits { padding: 120px 0 60px; }
+  }
+
+  /* marquee divider */
+  .marquee {
+    overflow: hidden;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 18px 0;
+    background: rgba(0,0,0,0.15);
+  }
+  .marquee .track {
+    display: inline-flex;
+    gap: 48px;
+    white-space: nowrap;
+    animation: scroll 40s linear infinite;
+    font-size: 13px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .marquee .track .dot { color: var(--acid); }
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="brand">DISSOLVE</span>
+  <span class="meta">
+    <span class="hide-sm">AV PERFORMANCE</span>
+    <span>2024</span>
+    <span>06CH · BINAURAL</span>
+  </span>
+</nav>
+
+<main class="page">
+
+  <!-- 01 COVER -->
+  <section class="cover" data-screen-label="01 Cover">
+    <div class="bg"></div>
+    <div class="cover-inner">
+      <img class="cover-title-img" src="assets/CoverTitle.png" alt="Dissolve">
+      <div class="cover-sub"></div>
+    </div>
+  </section>
+
+  <!-- 02 ABOUT -->
+  <section class="about" data-screen-label="02 About">
+    <div class="container">
+      <div class="about-grid">
+        <div>
+          <div class="tag"><span class="dot"></span> 02 / About</div>
+          <h2>An <span class="acid">audio-visual</span> performance built to resonate with the body.</h2>
+          <div class="lede-grid">
+            <div class="pillar">
+              <span class="num">01 — Sound</span>
+              <p>Captured on a 6-channel spatial sound system with a massive bass, rendered binaurally for immersive headphone listening.</p>
+            </div>
+            <div class="pillar">
+              <span class="num">02 — Light</span>
+              <p>Live visuals projected on a volumetric screen — a synesthetic experience of deep frequencies and generative light.</p>
+            </div>
+            <div class="pillar" style="grid-column: 1 / -1;">
+              <span class="num">03 — Body</span>
+              <p>Built around low-end energy, the set is designed to resonate with the body during live playback — a piece that is felt as much as it is heard.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 VIDEO -->
+  <section class="video-section" data-screen-label="03 Video">
+    <div class="container">
+      <div class="tag"><span class="dot"></span> 03 / Documentation</div>
+      <div class="video-head">
+        <h2>Live capture<br>volumetric screen.</h2>
+      </div>
+      <div class="video-frame">
+        <iframe
+          src="https://www.youtube.com/embed/UJ0Nltefvck?si=8bURWQ1s_iS9TJXv&start=620"
+          title="Dissolve — YouTube video player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen></iframe>
+      </div>
+      <div class="video-foot">
+        <span><span class="acid">▶</span> &nbsp; YOUTUBE / EMBED</span>
+        <span>HEADPHONES RECOMMENDED FOR BINAURAL FIELD</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 ARTISTS -->
+  <section class="artists" data-screen-label="04 Artists">
+    <div class="container">
+      <div class="tag"><span class="dot"></span> 04 / Artists</div>
+
+      <div class="artist-grid">
+        <article class="artist">
+          <div class="portrait">
+            <img src="assets/Konstruktor.jpg" alt="Danil Matvienko — Konstruktor">
+            <span class="badge">Sound</span>
+            <span class="index">A · 01</span>
+          </div>
+          <div class="who">
+            <h3>Danil<br>Matvienko</h3>
+            <span class="alias">aka Konstruktor</span>
+          </div>
+          <div class="role">VCV Rack · Ambisonics · Neural Render</div>
+          <p class="bio">Sound and media artist. For <em>Dissolve</em>, he composed an ambisonics audio work for full-dome, with spatial layering across the dome field. He also contributed neural renders to the visual layer of the performance.</p>
+          <div class="links">
+            <a href="https://matvienkodanil.com/" target="_blank" rel="noopener">Website ↗</a>
+            <a href="https://www.instagram.com/danil_matvienko/" target="_blank" rel="noopener">Instagram ↗</a>
+          </div>
+        </article>
+
+        <article class="artist">
+          <div class="portrait">
+            <img src="assets/Ros.jpg" alt="Elizabeth Ros">
+            <span class="badge">Visual</span>
+            <span class="index">A · 02</span>
+          </div>
+          <div class="who">
+            <h3>Elizabeth<br>Ros</h3>
+            <span class="alias">Creative Producer</span>
+          </div>
+          <div class="role">TouchDesigner · Audio-Reactive · Direction</div>
+          <p class="bio">Creative producer and generative artist. She built the majority of visual scenes for this work — assembling audio-reactive patches in <em>TouchDesigner</em>, shaping the visual language of the piece, and aligning sonic imagery with the visual field.</p>
+          <div class="links">
+            <a href="https://www.behance.net/elizabethros" target="_blank" rel="noopener">Behance ↗</a>
+            <a href="https://www.instagram.com/elizabethros__/" target="_blank" rel="noopener">Instagram ↗</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 GALLERY -->
+  <section class="gallery" data-screen-label="05 Gallery">
+    <div class="container">
+      <div class="tag"><span class="dot"></span> 05 / Gallery</div>
+      <div class="gallery-head">
+        <h2>Stills from the <span class="acid">field.</span></h2>
+        <div class="gallery-count">
+          <b>04 ⁄ ∞</b>
+          Selected frames
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="g-item g-1">
+          <img src="assets/photo-3.jpg" alt="Dissolve performance — overhead wide">
+          <span class="cap">FRAME 01 · WIDE</span>
+        </div>
+        <div class="g-item g-2">
+          <img src="assets/photo-1.jpg" alt="Dissolve performance — close">
+          <span class="cap">FRAME 02 · LIVE</span>
+        </div>
+        <div class="g-item g-3">
+          <img src="assets/photo-2.jpg" alt="Dissolve performance — vertical">
+          <span class="cap">FRAME 03 · CENTER</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 CREDITS -->
+  <section class="credits" data-screen-label="06 Credits">
+    <div class="container">
+      <div class="tag"><span class="dot"></span> 06 / Credits</div>
+      <h2>Made<br>by <span class="acid">many</span><br>hands.</h2>
+
+      <div class="credits-grid">
+        <div class="credit">
+          <div class="role">Audio</div>
+          <div class="name">Konstruktor</div>
+        </div>
+        <div class="credit">
+          <div class="role">Visual</div>
+          <div class="name">Elizabeth Ros <span>/</span> Danil Matvienko</div>
+        </div>
+        <div class="credit">
+          <div class="role">Saranindra</div>
+          <div class="name">DragonO</div>
+        </div>
+        <div class="credit">
+          <div class="role">Sentient Lightform</div>
+          <div class="name">Led Pulse</div>
+        </div>
+        <div class="credit">
+          <div class="role">Technical Support</div>
+          <div class="name">We Are Suka</div>
+        </div>
+        <div class="credit">
+          <div class="role">Video Engineer</div>
+          <div class="name">Denis Novikov</div>
+        </div>
+        <div class="credit">
+          <div class="role">Audio Recording</div>
+          <div class="name">Marik Mar</div>
+        </div>
+        <div class="credit">
+          <div class="role">Video</div>
+          <div class="name">Tim Mov <span>/</span> hihuman.agency</div>
+        </div>
+        <div class="credit">
+          <div class="role">Year</div>
+          <div class="name">2024</div>
+        </div>
+      </div>
+
+      <div class="colophon">
+        <span class="big">DISSOLVE © 2024</span>
+        <span>END OF DOCUMENT</span>
+        <span>06 / 06</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+</body>
+</html>
